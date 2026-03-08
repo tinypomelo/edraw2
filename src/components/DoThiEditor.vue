@@ -22,11 +22,10 @@
       <template #node-custom="nodeProps">
         <CustomNode v-bind="nodeProps" />
       </template>
-      <template #node-rectangle="nodeProps">
-        <RectangleNode v-bind="nodeProps" />
-      </template>
-      <template #node-ellipse="nodeProps">
-        <EllipseNode v-bind="nodeProps" />
+
+      <!-- Đăng ký custom edge type -->
+      <template #edge-custom="edgeProps">
+        <CustomEdge v-bind="edgeProps" />
       </template>
 
       <!-- Minimap để xem tổng quan đồ thị -->
@@ -71,8 +70,6 @@
     <!-- Các nút tùy chỉnh để thêm elements -->
     <div class="controls-panel">
       <button @click="addNode('custom')">Thêm Nút Custom</button>
-      <button @click="addNode('rectangle')">Thêm Hình Chữ Nhật</button>
-      <button @click="addNode('ellipse')">Thêm Hình Elip</button>
       <button @click="saveDiagram">Lưu Đồ Thị (JSON)</button>
       <button @click="loadDiagram">Tải Đồ Thị (JSON)</button>
       <button @click="exportToSVG">Xuất SVG</button>
@@ -84,19 +81,16 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { VueFlow, MiniMap, Controls, Background, useVueFlow } from '@vue-flow/core';
 import CustomNode from './CustomNode.vue';
-import RectangleNode from './RectangleNode.vue';
-import EllipseNode from './EllipseNode.vue';
+import CustomEdge from './CustomEdge.vue';
 
 const { removeEdges, removeNodes, getSelectedEdges, getSelectedNodes, updateEdge, updateNode } = useVueFlow();
 
 // Khởi tạo nodes và edges với custom type
 const nodes = ref([
   { id: '1', type: 'custom', label: 'Nút Bắt Đầu', position: { x: 250, y: 5 } },
-  { id: '2', type: 'rectangle', label: 'Nút 2', position: { x: 100, y: 100 } },
 ]);
 
 const edges = ref([
-  { id: 'e1-2', source: '1', target: '2', animated: true, style: { stroke: 'black' } },
 ]);
 
 // Context menu state
@@ -116,7 +110,7 @@ const addNode = (type = 'custom') => {
     id: newId,
     type,
     label: `Nút ${newId}`,
-    position: { x: Math.random() * 500, y: Math.random() * 500 },
+    position: { x: 200, y: 200 },
   });
 };
 
@@ -129,6 +123,7 @@ const onNodeDragStop = (event) => {
 const onConnect = (params) => {
   edges.value.push({
     id: `e${params.source}-${params.target}-${params.sourceHandle || 'default'}-${params.targetHandle || 'default'}`,
+    type: 'custom',
     source: params.source,
     target: params.target,
     sourceHandle: params.sourceHandle,
